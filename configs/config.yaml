@@ -1,0 +1,58 @@
+# Intent Classification Model (e.g., for customer requests)
+intent_model:
+  pretrained_name: "bert-base-uncased"  # HuggingFace model
+  save_path: "models/intent_model"      # Local path to save fine-tuned model
+  cache_size: 1000                     # Cache size for embeddings
+
+# Named Entity Recognition (NER) Model (banking-specific entities)
+ner_model:
+  model_type: "bert"
+  bert_model: "dslim/bert-base-NER"
+  confidence_threshold: 0.85 
+  training_data: "data/banking_ner.json"
+  entity_labels:
+    - "ACCOUNT_NUMBER"
+    - "AMOUNT"
+    - "BENEFICIARY"
+    - "TRANSACTION_REF"
+    - "PHONE_NUMBER"
+    - "DATE"
+    - "METER_NUMBER"
+
+# Data Paths and Splits
+data:
+  train_path: "data/intents.csv"        # Training data for intent classification
+  test_size: 0.2                       # Test set ratio (20%)
+
+# API Deployment Settings
+api:
+  host: "0.0.0.0"                      # Bind to all network interfaces
+  port: 8000                           # Port for FastAPI/Flask
+
+# Pipeline Parallelism
+pipeline:
+  max_workers: 4                        # Max parallel threads/processes
+
+# Whisper ASR (Speech-to-Text for call transcripts)
+whisper:
+  model_size: "base"                    # Options: tiny, base, small, medium, large
+  device: "auto"                       # auto/cpu/cuda
+  compute_type: "float16"              # float16 for GPU, float32 for CPU
+  language: "en"                       # Optional: en, fr, es, etc.
+
+# Fraud Detection Model (Anomaly/Keyword-based)
+fraud_model:
+  save_path: "models/fraud_detector.joblib"  # Path to save trained fraud model
+  training_data: "data/fraud_training.csv"   # Fraud-labeled dataset
+  contamination: 0.01                  # Expected % of fraud cases (for isolation forest)
+  urgency_keywords:                     # Keywords triggering urgency alerts
+    - "urgent"
+    - "immediately"
+    - "asap"
+    
+  transfer_keywords:                    # Keywords linked to risky transactions
+    - "transfer"
+    - "send"
+    - "wire"
+    - "buy"
+    - "pay"
